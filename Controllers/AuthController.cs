@@ -42,7 +42,11 @@ namespace VendorHub.Controllers
                 FullName = request.FullName.Trim(),
                 Email = request.Email.ToLower().Trim(),
                 PasswordHash = HashPassword(request.Password),
-                CreatedAt = DateTime.UtcNow
+                Role = request.Role,
+                CreatedAt = DateTime.UtcNow,
+
+                IsActive = true,
+                IsApproved = request.Role != UserRole.Vendor
             };
 
             // Step 3: Save to database
@@ -91,6 +95,16 @@ namespace VendorHub.Controllers
             if (!isPasswordValid)
             {
                 return Unauthorized(new { message = "Invalid email or password" });
+            }
+
+            if (!user.IsActive)
+            {
+                return Unauthorized(new { message = "Account is deactivated. Contact support." });
+            }
+
+            if (user.Role == UserRole.Vendor && !user.IsApproved)
+            {
+                return Unauthorized(new { message = "Vendor account is pending admin approval." });
             }
 
             // Step 4: Generate JWT token

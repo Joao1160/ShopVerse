@@ -20,6 +20,6 @@ namespace VendorHub.DTOs.Auth
         [Compare("Password", ErrorMessage = "Passwords do not match")]
         public string ConfirmPassword { get; set; } = string.Empty;
 
-        //public UserRole Role { get; set; } = UserRole.Customer;
+        public UserRole Role { get; set; } = UserRole.Customer;
     }
 }

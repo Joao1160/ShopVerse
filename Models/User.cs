@@ -29,5 +29,9 @@ namespace VendorHub.Models
 
         public DateTime? UpdatedAt { get; set; }
 
+        public bool IsActive { get; set; } = true;
+
+        public bool IsApproved { get; set; } = false;
+
     }
 }
