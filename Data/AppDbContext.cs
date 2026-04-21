@@ -10,6 +10,7 @@ namespace VendorHub.Data
         {
         }
         public DbSet<User> Users { get; set; }
+        public DbSet<Product> Products { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -32,6 +33,20 @@ namespace VendorHub.Data
                 // Store CreatedAt as UTC
                 entity.Property(u => u.CreatedAt)
                       .HasDefaultValueSql("CURRENT_TIMESTAMP");
+            });
+
+            modelBuilder.Entity<Product>(entity =>
+            {
+                entity.ToTable("products");
+
+                // Save enum as string in MySQL ("Pending", not "0")
+                entity.Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
+
+                // Relationship: A User (Vendor) can have many Products
+                entity.HasOne(p => p.User)
+                      .WithMany() // We didn't add ICollection<Product> to User.cs to keep it simple
+                      .HasForeignKey(p => p.UserId)
+                      .OnDelete(DeleteBehavior.Cascade); // If Vendor deleted, delete their products
             });
         }
     }
