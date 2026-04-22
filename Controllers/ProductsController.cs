@@ -133,10 +133,12 @@ namespace VendorHub.Controllers
             product.ImageUrl = request.ImageUrl;
             product.UpdatedAt = DateTime.UtcNow;
 
-            // Note: We don't change Status here. If it was "Approved", 
-            // changing the product might reset it to "Pending" (business logic for later if you want)
+            if (product.Status == ProductStatus.Approved)
+            {
+                product.Status = ProductStatus.Pending;
+            }
 
-            // 3. Save
+            
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Product updated successfully", data = product });
@@ -163,6 +165,30 @@ namespace VendorHub.Controllers
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Product deleted successfully" });
+        }
+
+
+        [HttpGet("browse")]
+        [AllowAnonymous] 
+        public async Task<IActionResult> BrowseProducts()
+        {
+            var products = await _context.Products
+                .Where(p => p.Status == ProductStatus.Approved) 
+                .Include(p => p.User) 
+                .OrderByDescending(p => p.CreatedAt)
+                .Select(p => new
+                {
+                    p.Id,
+                    p.Name,
+                    p.Description,
+                    p.Price,
+                    p.StockQuantity,
+                    p.ImageUrl,
+                    VendorName = p.User.FullName 
+                })
+                .ToListAsync();
+
+            return Ok(new { message = "Available products", data = products });
         }
     }
 }

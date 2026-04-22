@@ -126,5 +126,83 @@ namespace VendorHub.Controllers
             });
         }
 
+        
+        [HttpGet("products")]
+        public async Task<IActionResult> GetAllProducts([FromQuery] string? status)
+        {
+            var query = _context.Products.AsQueryable();
+
+            // FILTER LOGIC: If status is provided, filter by it
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                // Matches "Pending", "Approved", "Rejected" (case-insensitive)
+                if (Enum.TryParse<ProductStatus>(status, true, out var parsedStatus))
+                {
+                    query = query.Where(p => p.Status == parsedStatus);
+                }
+                else
+                {
+                    return BadRequest(new { message = "Invalid status. Use: Pending, Approved, or Rejected" });
+                }
+            }
+
+            var products = await query
+                .Include(p => p.User) // We want to see the Vendor's name!
+                .OrderByDescending(p => p.CreatedAt)
+                .Select(p => new
+                {
+                    p.Id,
+                    p.Name,
+                    p.Price,
+                    p.StockQuantity,
+                    Status = p.Status.ToString(),
+                    VendorName = p.User.FullName,
+                    VendorEmail = p.User.Email,
+                    p.CreatedAt
+                })
+                .ToListAsync();
+
+            return Ok(new { message = "Products retrieved", data = products });
+        }
+
+
+        [HttpPut("products/{id}/status")]
+        public async Task<IActionResult> UpdateProductStatus(int id, [FromBody] AdminActionDto request)
+        {
+            var product = await _context.Products.FindAsync(id);
+
+            if (product == null)
+                return NotFound(new { message = "Product not found" });
+
+            
+            if (product.Status != ProductStatus.Pending)
+            {
+                return BadRequest(new { message = $"Product is already {product.Status}. You can only modify pending products." });
+            }
+
+            if (request.Action.ToLower() == "approve")
+            {
+                product.Status = ProductStatus.Approved;
+                product.UpdatedAt = DateTime.UtcNow;
+            }
+            else if (request.Action.ToLower() == "reject")
+            {
+                product.Status = ProductStatus.Rejected;
+                product.UpdatedAt = DateTime.UtcNow;
+            }
+            else
+            {
+                return BadRequest(new { message = "Invalid action. Use 'approve' or 'reject'." });
+            }
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = $"Product '{product.Name}' has been {request.Action.ToLower()}d.",
+                newStatus = product.Status.ToString()
+            });
+        }
+
     }
 }
