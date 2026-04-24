@@ -21,5 +21,8 @@ namespace VendorHub.DTOs.Product
 
         [Url(ErrorMessage = "Invalid URL format")]
         public string? ImageUrl { get; set; }
+
+        [MaxLength(50)]
+        public string? Category { get; set; }
     }
 }

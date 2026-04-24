@@ -29,6 +29,9 @@ namespace VendorHub.Models
         [Required]
         public ProductStatus Status { get; set; } = ProductStatus.Pending;
 
+        [MaxLength(50)]
+        public string? Category { get; set; }
+
         // Foreign Key: Links product to the Vendor (User)
         [Required]
         public int UserId { get; set; }

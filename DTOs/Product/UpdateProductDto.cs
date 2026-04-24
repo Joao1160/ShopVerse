@@ -20,6 +20,9 @@ namespace VendorHub.DTOs.Product
         public int StockQuantity { get; set; }
 
         [Url]
-        public string? ImageUrl { get; set; }   
+        public string? ImageUrl { get; set; }
+
+        [MaxLength(50)]
+        public string? Category { get; set; }
     }
 }

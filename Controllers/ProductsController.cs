@@ -44,6 +44,7 @@ namespace VendorHub.Controllers
                     Price = p.Price,
                     StockQuantity = p.StockQuantity,
                     ImageUrl = p.ImageUrl,
+                    Category = p.Category,
                     Status = p.Status,
                     UserId = p.UserId,
                     CreatedAt = p.CreatedAt
@@ -91,6 +92,7 @@ namespace VendorHub.Controllers
                 Price = request.Price,
                 StockQuantity = request.StockQuantity,
                 ImageUrl = request.ImageUrl,
+                Category = request.Category,
                 Status = ProductStatus.Pending, 
                 UserId = userId                 
             };
@@ -131,6 +133,7 @@ namespace VendorHub.Controllers
             product.Price = request.Price;
             product.StockQuantity = request.StockQuantity;
             product.ImageUrl = request.ImageUrl;
+            product.Category = request.Category;
             product.UpdatedAt = DateTime.UtcNow;
 
             if (product.Status == ProductStatus.Approved)
@@ -169,12 +172,45 @@ namespace VendorHub.Controllers
 
 
         [HttpGet("browse")]
-        [AllowAnonymous] 
-        public async Task<IActionResult> BrowseProducts()
+        [AllowAnonymous]
+        public async Task<IActionResult> BrowseProducts(
+            [FromQuery] string? search,
+            [FromQuery] string? category,
+            [FromQuery] decimal? minPrice,
+            [FromQuery] decimal? maxPrice
+        )
         {
-            var products = await _context.Products
-                .Where(p => p.Status == ProductStatus.Approved) 
-                .Include(p => p.User) 
+            // 1. Start with BASE query (Simple List of Products)
+            var query = _context.Products
+                .Where(p => p.Status == ProductStatus.Approved);
+
+            // 2. Apply Filtering HERE (Before Include)
+            // The compiler likes this because query is still a simple list type
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(p => p.Name.Contains(search));
+            }
+
+            if (!string.IsNullOrWhiteSpace(category))
+            {
+                query = query.Where(p => p.Category == category);
+            }
+
+            if (minPrice.HasValue)
+            {
+                query = query.Where(p => p.Price >= minPrice.Value);
+            }
+
+            if (maxPrice.HasValue)
+            {
+                query = query.Where(p => p.Price <= maxPrice.Value);
+            }
+
+            // 3. Include User Data LAST (Right before we read the data)
+            query = query.Include(p => p.User);
+
+            // 4. Execute and format
+            var products = await query
                 .OrderByDescending(p => p.CreatedAt)
                 .Select(p => new
                 {
@@ -184,11 +220,12 @@ namespace VendorHub.Controllers
                     p.Price,
                     p.StockQuantity,
                     p.ImageUrl,
-                    VendorName = p.User.FullName 
+                    Category = p.Category, // Important!
+                    VendorName = p.User.FullName
                 })
                 .ToListAsync();
 
-            return Ok(new { message = "Available products", data = products });
+            return Ok(new { message = "Browse results", data = products });
         }
     }
 }
