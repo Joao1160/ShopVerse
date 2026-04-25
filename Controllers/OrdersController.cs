@@ -115,7 +115,7 @@ namespace VendorHub.Controllers
             var orders = await _context.Orders
                 .Where(o => o.UserId == userId)
                 .Include(o => o.OrderItems)
-                .ThenInclude(o => o.Product)
+                .ThenInclude(oi => oi.Product)
                 .Select(o => new
                 {
                     o.Id,
