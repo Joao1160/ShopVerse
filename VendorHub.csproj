@@ -20,4 +20,12 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="7.6" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EditorConfigFiles Remove="C:\Users\Administrator\Desktop\Folders\4TH\ia\project\VendorHub\DTOs\.editorconfig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="C:\Users\Administrator\Desktop\Folders\4TH\ia\project\VendorHub\DTOs\.editorconfig" />
+  </ItemGroup>
+
 </Project>
