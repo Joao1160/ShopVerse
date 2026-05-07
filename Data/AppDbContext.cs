@@ -20,6 +20,8 @@ namespace VendorHub.Data
 
         public DbSet<UserPermission> UserPermissions { get; set; }
 
+        public DbSet<RevokedToken> RevokedTokens { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

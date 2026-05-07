@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.IdentityModel.Tokens.Jwt;
 using VendorHub.Data;
 using VendorHub.DTOs.Auth;
 using VendorHub.Interfaces;
@@ -140,5 +142,42 @@ namespace VendorHub.Controllers
             return BCrypt.Net.BCrypt.Verify(password, passwordHash);
         }
 
-    }
+
+
+
+
+        [HttpPost("logout")]
+        [Authorize] // User must be logged in to logout
+        public async Task<IActionResult> Logout()
+        {
+            // 1. Get the Token ID (JTI) from the current user's claims
+            var jti = User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+
+            if (string.IsNullOrEmpty(jti))
+            {
+                return BadRequest(new { message = "Invalid token structure." });
+            }
+
+            // 2. Check if this token is already revoked (prevents duplicates)
+            var alreadyRevoked = await _context.RevokedTokens
+                .AnyAsync(rt => rt.TokenId == jti);
+
+            if (alreadyRevoked)
+            {
+                return Ok(new { message = "Token already revoked." });
+            }
+
+            // 3. Add to RevokedTokens table
+            var revokedToken = new RevokedToken
+            {
+                TokenId = jti,
+                RevokedAt = DateTime.UtcNow
+            };
+
+            _context.RevokedTokens.Add(revokedToken);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Logged out successfully. Token is now invalid." });
+        }
+    }    
 }

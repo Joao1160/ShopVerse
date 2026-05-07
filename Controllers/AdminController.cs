@@ -214,7 +214,9 @@ namespace VendorHub.Controllers
         {
             // 1. Validate User
             var user = await _context.Users.FindAsync(id);
+            
             if (user == null) return NotFound(new { message = "User not found" });
+            if (user.Role == UserRole.Vendor) return NotFound(new { message = "User not Vendor" });
 
             // 2. Validate Permission Name (Optional safety check)
             var validPermissions = new[] {

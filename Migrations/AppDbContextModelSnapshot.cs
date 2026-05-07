@@ -173,6 +173,25 @@ namespace VendorHub.Migrations
                     b.ToTable("Reviews");
                 });
 
+            modelBuilder.Entity("VendorHub.Models.RevokedToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RevokedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("TokenId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RevokedTokens");
+                });
+
             modelBuilder.Entity("VendorHub.Models.User", b =>
                 {
                     b.Property<int>("Id")

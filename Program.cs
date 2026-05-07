@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models; // <--- ADDED THIS
+using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using VendorHub.Data;
 using VendorHub.Hubs;
@@ -55,6 +56,27 @@ builder.Services.AddAuthentication(options =>
 
     options.Events = new JwtBearerEvents
     {
+        OnTokenValidated = async context =>
+        {
+            // Get Database context
+            var dbContext = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+
+            // Get the Token's unique ID (JTI)
+            var jti = context.Principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+
+            if (!string.IsNullOrEmpty(jti))
+            {
+                // Check if this JTI is in the revoked list
+                var isRevoked = await dbContext.RevokedTokens
+                    .AnyAsync(rt => rt.TokenId == jti);
+
+                if (isRevoked)
+                {
+                    // Token is logged out, reject request immediately
+                    context.Fail("This token has been revoked (Logged out).");
+                }
+            }
+        },
         OnMessageReceived = context =>
         {
             var accessToken = context.Request.Query["access_token"];
