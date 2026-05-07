@@ -7,6 +7,7 @@ using System.Text;
 using VendorHub.Data;
 using VendorHub.Hubs;
 using VendorHub.Interfaces;
+using VendorHub.Models.Enums;
 using VendorHub.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -56,6 +57,7 @@ builder.Services.AddAuthentication(options =>
 
     options.Events = new JwtBearerEvents
     {
+
         OnTokenValidated = async context =>
         {
             // Get Database context
@@ -76,7 +78,43 @@ builder.Services.AddAuthentication(options =>
                     context.Fail("This token has been revoked (Logged out).");
                 }
             }
-        },
+
+
+            var userIdClaim = context.Principal?.FindFirst("UserId")?.Value;
+            if (!string.IsNullOrEmpty(userIdClaim))
+            {
+                // Parse User ID
+                if (!int.TryParse(userIdClaim, out int userId))
+                {
+                    context.Fail("Invalid User ID in token.");
+                    return;
+                }
+
+                var userStatus = await dbContext.Users
+                .Where(u => u.Id == userId)
+                .Select(u => new { u.IsActive, u.IsApproved, u.Role })
+                .FirstOrDefaultAsync();
+
+                if (userStatus == null)
+                {
+                    context.Fail("User not found.");
+                    return;
+                }
+
+                if (!userStatus.IsActive)
+                {
+                    context.Fail("Your account has been deactivated.");
+                    return;
+                }
+
+                if (userStatus.Role == UserRole.Vendor && !userStatus.IsApproved)
+                {
+                    context.Fail("Vendor account is not yet approved by Admin.");
+                    return;
+                }
+            }
+
+            },
         OnMessageReceived = context =>
         {
             var accessToken = context.Request.Query["access_token"];

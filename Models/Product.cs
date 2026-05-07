@@ -32,6 +32,8 @@ namespace VendorHub.Models
         [MaxLength(50)]
         public string? Category { get; set; }
 
+        public int ViewCount { get; set; } = 0;
+
         // Foreign Key: Links product to the Vendor (User)
         [Required]
         public int UserId { get; set; }

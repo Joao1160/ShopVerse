@@ -55,22 +55,33 @@ namespace VendorHub.Controllers
         }
 
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetProductById(int id)
         {
-                var userIdClaim = User.FindFirstValue("UserId");
-
-                if (userIdClaim == null)
-                    return Unauthorized(new { message = "Invalid token." });
-
-                // 2. Parse to int
-                var userId = int.Parse(userIdClaim);
-
             var product = await _context.Products
-                .FirstOrDefaultAsync(p => p.Id == id && p.UserId == userId);
-            if (product == null)
-                return NotFound(new { message = "Product not found." });
+                .Include(p => p.User)
+                .FirstOrDefaultAsync(p => p.Id == id && p.Status == ProductStatus.Approved);
 
-            return Ok(new { message = "Product retrieved", data = product });
+            if (product == null)
+                return NotFound(new { message = "Product not found or not yet approved." });
+
+            product.ViewCount++;
+            await _context.SaveChangesAsync();
+
+            var detailedProduct = new
+            {
+                product.Id,
+                product.Name,
+                product.Description,
+                product.Price,
+                product.StockQuantity,
+                product.ImageUrl,
+                product.Category,
+                product.ViewCount,
+                VendorName = product.User.FullName
+            };
+
+            return Ok(new { message = "Product retrieved", data = detailedProduct });
         }
 
         [HttpPost]
@@ -219,12 +230,8 @@ namespace VendorHub.Controllers
                 {
                     p.Id,
                     p.Name,
-                    p.Description,
                     p.Price,
-                    p.StockQuantity,
                     p.ImageUrl,
-                    Category = p.Category, // Important!
-                    VendorName = p.User.FullName
                 })
                 .ToListAsync();
 
