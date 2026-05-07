@@ -18,6 +18,8 @@ namespace VendorHub.Data
 
         public DbSet<Review> Reviews { get; set; }
 
+        public DbSet<UserPermission> UserPermissions { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -53,6 +55,20 @@ namespace VendorHub.Data
                       .WithMany() // We didn't add ICollection<Product> to User.cs to keep it simple
                       .HasForeignKey(p => p.UserId)
                       .OnDelete(DeleteBehavior.Cascade); // If Vendor deleted, delete their products
+            });
+
+
+
+            modelBuilder.Entity<UserPermission>(entity =>
+            {
+                entity.ToTable("user_permissions");
+
+                entity.HasIndex(up => new { up.UserId, up.PermissionName }).IsUnique();
+
+                entity.HasOne(up => up.User)
+                      .WithMany(u => u.UserPermissions)
+                      .HasForeignKey(up => up.UserId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

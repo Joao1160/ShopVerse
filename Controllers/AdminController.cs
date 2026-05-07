@@ -6,6 +6,7 @@ using System.Security.Claims;
 using VendorHub.Data;
 using VendorHub.DTOs.Admin;
 using VendorHub.Models;
+using VendorHub.Models.Constants;
 using VendorHub.Models.Enums;
 
 namespace VendorHub.Controllers
@@ -202,6 +203,61 @@ namespace VendorHub.Controllers
                 message = $"Product '{product.Name}' has been {request.Action.ToLower()}d.",
                 newStatus = product.Status.ToString()
             });
+        }
+
+
+
+
+        // permission control 
+        [HttpPost("users/{id}/permissions")]
+        public async Task<IActionResult> GrantPermission(int id, [FromBody] string permissionName)
+        {
+            // 1. Validate User
+            var user = await _context.Users.FindAsync(id);
+            if (user == null) return NotFound(new { message = "User not found" });
+
+            // 2. Validate Permission Name (Optional safety check)
+            var validPermissions = new[] {
+        Permissions.CreateProduct,
+        Permissions.UpdateProduct,
+        Permissions.DeleteProduct
+            };
+
+            if (!validPermissions.Contains(permissionName))
+                return BadRequest(new { message = "Invalid permission name." });
+
+            // 3. Check if already exists
+            var existing = await _context.UserPermissions
+                .FirstOrDefaultAsync(up => up.UserId == id && up.PermissionName == permissionName);
+
+            if (existing != null)
+                return BadRequest(new { message = "User already has this permission." });
+
+            // 4. Grant Permission
+            _context.UserPermissions.Add(new UserPermission
+            {
+                UserId = id,
+                PermissionName = permissionName
+            });
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = $"Permission '{permissionName}' granted to {user.FullName}" });
+        }
+
+        [HttpDelete("users/{id}/permissions/{permissionName}")]
+        public async Task<IActionResult> RevokePermission(int id, string permissionName)
+        {
+            var userPermission = await _context.UserPermissions
+                .FirstOrDefaultAsync(up => up.UserId == id && up.PermissionName == permissionName);
+
+            if (userPermission == null)
+                return NotFound(new { message = "Permission not found for this user." });
+
+            _context.UserPermissions.Remove(userPermission);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Permission revoked successfully." });
         }
 
     }

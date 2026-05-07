@@ -1,0 +1,228 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SignalR Test - Vendor Notifications</title>
+    <style>
+        body {
+            font-family: Consolas, monospace;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .box {
+            background: #16213e;
+            border: 1px solid #0f3460;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            background: #0f3460;
+            border: 1px solid #533483;
+            color: #e0e0e0;
+            border-radius: 4px;
+            font-family: Consolas;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #533483;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: Consolas;
+            font-size: 14px;
+        }
+
+            button:hover {
+                background: #e94560;
+            }
+
+            button.connected {
+                background: #27ae60;
+            }
+
+            button.disconnected {
+                background: #e74c3c;
+            }
+
+        #status {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .connected {
+            color: #2ecc71;
+        }
+
+        .disconnected {
+            color: #e74c3c;
+        }
+
+        .connecting {
+            color: #f39c12;
+        }
+
+        #messages {
+            height: 400px;
+            overflow-y: auto;
+            background: #0a0a1a;
+            border: 1px solid #0f3460;
+            border-radius: 4px;
+            padding: 10px;
+            font-size: 13px;
+        }
+
+        .msg {
+            border-bottom: 1px solid #1a1a2e;
+            padding: 8px 0;
+        }
+
+        .msg-time {
+            color: #666;
+            font-size: 11px;
+        }
+
+        .msg-body {
+            color: #2ecc71;
+            white-space: pre-wrap;
+            margin-top: 4px;
+        }
+
+        .msg-error {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🔔 VendorHub SignalR Test</h2>
+
+    <div class="box">
+        <label>Paste Vendor JWT Token:</label><br><br>
+        <input type="text" id="tokenInput" placeholder="eyJhbGciOiJIUzI1...">
+        <br><br>
+        <button id="connectBtn" onclick="toggleConnection()">Connect</button>
+    </div>
+
+    <div class="box">
+        <div id="status" class="disconnected">● Disconnected</div>
+    </div>
+
+    <div class="box">
+        <label>Received Messages:</label>
+        <div id="messages"></div>
+    </div>
+
+    <!-- SignalR Client from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+
+    <script>let connection = null;
+        let isConnected = false;
+
+        function getTime() {
+            return new Date().toLocaleTimeString();
+        }
+
+        function addMessage(text, isError = false) {
+            const div = document.getElementById('messages');
+            const msg = document.createElement('div');
+            msg.className = 'msg';
+            msg.innerHTML = `
+                <div class="msg-time">${getTime()}</div>
+                <div class="msg-body ${isError ? 'msg-error' : ''}">${text}</div>
+            `;
+            div.prepend(msg);
+        }
+
+        function updateStatus(state) {
+            const el = document.getElementById('status');
+            const btn = document.getElementById('connectBtn');
+
+            el.className = state;
+            btn.className = state;
+
+            if (state === 'connected') {
+                el.textContent = '● Connected';
+                btn.textContent = 'Disconnect';
+                isConnected = true;
+            } else if (state === 'disconnected') {
+                el.textContent = '● Disconnected';
+                btn.textContent = 'Connect';
+                isConnected = false;
+            } else {
+                el.textContent = '● Connecting...';
+                btn.textContent = 'Connecting...';
+            }
+        }
+
+        async function toggleConnection() {
+            if (isConnected) {
+                await connection.stop();
+                return;
+            }
+
+            const token = document.getElementById('tokenInput').value.trim();
+            if (!token) {
+                addMessage('ERROR: Paste a token first!', true);
+                return;
+            }
+
+            updateStatus('connecting');
+            addMessage('Attempting connection...');
+
+            connection = new signalR.HubConnectionBuilder()
+                .withUrl("/hubs/notification", {
+                    accessTokenFactory: () => token
+                })
+                .withAutomaticReconnect()
+                .configureLogging(signalR.LogLevel.Information)
+                .build();
+
+            // THIS IS THE METHOD NAME THAT MATCHES YOUR HUB
+            connection.on("ReceiveOrderNotification", function (data) {
+                addMessage(JSON.stringify(data, null, 2));
+            });
+
+            connection.onreconnecting(error => {
+                updateStatus('connecting');
+                addMessage(`Reconnecting... ${error}`, true);
+            });
+
+            connection.onreconnected(connectionId => {
+                updateStatus('connected');
+                addMessage(`Reconnected. New ID: ${connectionId}`);
+            });
+
+            connection.onclose(error => {
+                updateStatus('disconnected');
+                if (error) {
+                    addMessage(`Connection closed: ${error}`, true);
+                } else {
+                    addMessage('Connection closed.');
+                }
+            });
+
+            try {
+                await connection.start();
+                updateStatus('connected');
+                addMessage(`Connected! Waiting for notifications...`);
+                addMessage(`(Now place an order as a customer for this vendor's product)`);
+            } catch (err) {
+                updateStatus('disconnected');
+                addMessage(`CONNECTION FAILED: ${err}`, true);
+            }
+        }</script>
+
+</body>
+</html>

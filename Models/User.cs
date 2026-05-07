@@ -33,5 +33,7 @@ namespace VendorHub.Models
 
         public bool IsApproved { get; set; } = false;
 
+        public virtual ICollection<UserPermission> UserPermissions { get; set; } = new List<UserPermission>();
+
     }
 }

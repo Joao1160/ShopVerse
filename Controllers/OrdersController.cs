@@ -4,8 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using System.Security.Cryptography.Xml;
 using VendorHub.Data;
+using VendorHub.DTOs.Notification;
 using VendorHub.DTOs.Order;
 using VendorHub.Models;
+using VendorHub.Services;
 
 namespace VendorHub.Controllers
 {
@@ -15,10 +17,12 @@ namespace VendorHub.Controllers
     public class OrdersController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly NotificationService _notificationService;
 
-        public OrdersController(AppDbContext context)
+        public OrdersController(AppDbContext context, NotificationService notificationService)
         { 
             _context = context;
+            _notificationService = notificationService;
         }
 
         [HttpPost]
@@ -43,6 +47,8 @@ namespace VendorHub.Controllers
             {
                 var orderItems = new List<OrderItem>();
                 decimal totalAmount = 0;
+
+                var vendorItemsMap = new Dictionary<int, List<NotificationItemDto>>();
 
                 foreach (var item in createOrder.Items) 
                 {
@@ -69,6 +75,22 @@ namespace VendorHub.Controllers
                     };
                     orderItems.Add(orderItem);
                     totalAmount += (item.Quantity * product.Price);
+
+                    var notifItem = new NotificationItemDto
+                    {
+                        ProductName = product.Name,
+                        Quantity = item.Quantity,
+                        UnitPrice = product.Price,
+                        Subtotal = item.Quantity * product.Price
+                    };
+
+                    if(!vendorItemsMap.ContainsKey(product.UserId))
+                    {
+                        vendorItemsMap[product.UserId] = new List<NotificationItemDto>();
+                    }
+
+                    vendorItemsMap[product.UserId].Add(notifItem);
+
                 }
 
                 if (!orderItems.Any())
@@ -88,6 +110,22 @@ namespace VendorHub.Controllers
                 await _context.SaveChangesAsync();
 
                 await transaction.CommitAsync();
+
+
+                foreach (var vendorEntry in vendorItemsMap)
+                {
+                    var vendorId = vendorEntry.Key;
+                    var items = vendorEntry.Value;
+
+                    _ = _notificationService.NotifyVendor(vendorId, new OrderNotificationDto
+                    {
+                        OrderId = order.Id,
+                        CustomerId = userId,
+                        TotalAmount = items.Sum(i => i.Subtotal),
+                        OrderDate = order.OrderDate,
+                        Items = items
+                    });
+                }
 
                 return Ok(new { message = "Order placed successfully", data = new { orderId = order.Id, totalAmount } });
             }

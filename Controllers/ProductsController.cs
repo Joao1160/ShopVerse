@@ -74,6 +74,7 @@ namespace VendorHub.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = "CanCreateProduct")]
         public async Task<IActionResult> CreateProduct([FromBody] CreateProductDto request)
         {
             var userIdClaim = User.FindFirstValue("UserId");
@@ -110,6 +111,7 @@ namespace VendorHub.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Policy = "CanUpdateProduct")]
         public async Task<IActionResult> UpdateProduct(int id, [FromBody] UpdateProductDto request)
         {
             var userIdClaim = User.FindFirstValue("UserId");
@@ -148,6 +150,7 @@ namespace VendorHub.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "CanDeleteProduct")]
         public async Task<IActionResult> DeleteProduct(int id)
         {
             var userIdClaim = User.FindFirstValue("UserId");

@@ -2,18 +2,22 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using VendorHub.Data;
 using VendorHub.Interfaces;
 using VendorHub.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace VendorHub.Services
 {
     public class JwtService : IJwtService
     {
         private readonly IConfiguration _configuration;
+        private readonly AppDbContext _context;
 
-        public JwtService(IConfiguration configuration)
+        public JwtService(IConfiguration configuration , AppDbContext context)
         {
             _configuration = configuration;
+            _context = context;
         }
 
         public string GenerateToken(User user)
@@ -30,8 +34,14 @@ namespace VendorHub.Services
             // Step 3: Create signing credentials (algorithm + key)
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
+            var permissions = _context.UserPermissions
+                .AsNoTracking()
+                .Where(up => up.UserId == user.Id)
+                .Select(up => up.PermissionName)
+                .ToList();
+
             // Step 4: Define claims (data inside the token)
-            var claims = new[]
+            var claims = new List<Claim>
             {
                 // Standard claims
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
@@ -43,6 +53,11 @@ namespace VendorHub.Services
                 new Claim(ClaimTypes.Role, user.Role.ToString()),
                 new Claim("UserId", user.Id.ToString())
             };
+
+            foreach (var permission in permissions)
+            {
+                claims.Add(new Claim("Permission", permission));
+            }
 
             // Step 5: Create the token
             var token = new JwtSecurityToken(
