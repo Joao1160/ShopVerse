@@ -1,0 +1,138 @@
+.auth-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(6px);
+  z-index: 300;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+
+.auth-modal {
+  width: 100%; max-width: 440px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 36px;
+  position: relative;
+  animation: fadeUp 0.3s ease;
+  box-shadow: var(--shadow-lg);
+}
+
+.auth-close {
+  position: absolute; top: 18px; right: 18px;
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 600;
+  color: var(--text-muted); transition: var(--transition);
+  background: none; border: none; cursor: pointer;
+}
+.auth-close:hover { color: var(--accent); background: var(--accent-glow); }
+
+.auth-header { text-align: center; margin-bottom: 28px; }
+.auth-logo {
+  width: 52px; height: 52px; background: var(--accent); color: white;
+  font-family: var(--font-display); font-size: 32px;
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px;
+}
+.auth-header h2 { font-family: var(--font-display); font-size: 26px; margin-bottom: 5px; }
+.auth-header p  { color: var(--text-muted); font-size: 14px; }
+
+/* Form */
+.auth-form { display: flex; flex-direction: column; gap: 12px; }
+
+.auth-field {
+  display: flex; align-items: center;
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  transition: border-color 0.2s ease;
+  position: relative; flex-wrap: wrap;
+}
+.auth-field:focus-within { border-color: var(--accent); }
+.auth-field.has-error     { border-color: #ef4444; }
+
+.auth-field input {
+  flex: 1; padding: 13px 0;
+  background: none; border: none; outline: none;
+  font-family: var(--font-body); font-size: 14px; color: var(--text-primary);
+  min-width: 0;
+}
+.auth-field input::placeholder { color: var(--text-muted); }
+
+.show-pwd {
+  color: var(--text-muted); font-size: 15px;
+  transition: var(--transition); padding: 2px; flex-shrink: 0;
+  background: none; border: none; cursor: pointer;
+}
+.show-pwd:hover { color: var(--accent); }
+
+.field-error {
+  width: 100%; font-size: 11px; color: #ef4444;
+  font-family: var(--font-ui); font-weight: 500;
+  padding: 2px 0 6px;
+}
+
+/* Role select */
+.auth-role-select { display: flex; flex-direction: column; gap: 8px; }
+.auth-role-select > label {
+  font-size: 11px; font-family: var(--font-ui); font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.role-options { display: flex; gap: 10px; }
+
+.role-opt {
+  flex: 1; padding: 14px 16px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-md);
+  cursor: pointer; transition: var(--transition);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.role-opt.active {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+}
+.role-opt input { display: none; }
+
+.role-opt-title {
+  font-family: var(--font-ui); font-size: 14px; font-weight: 700;
+  color: var(--text-primary); display: block;
+}
+.role-opt.active .role-opt-title { color: var(--accent); }
+
+.role-opt-sub {
+  font-size: 11px; color: var(--text-muted); display: block;
+}
+
+/* Error banner */
+.auth-error {
+  padding: 10px 14px;
+  background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25);
+  border-radius: var(--radius-sm); color: #ef4444;
+  font-size: 13px; font-family: var(--font-ui);
+}
+
+/* Submit */
+.auth-submit {
+  width: 100%; justify-content: center;
+  padding: 15px; font-size: 14px; margin-top: 4px;
+  display: flex; align-items: center; gap: 8px;
+}
+.auth-loading {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white; border-radius: 50%;
+  animation: spin 0.7s linear infinite; flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Footer */
+.auth-footer { text-align: center; margin-top: 18px; font-size: 14px; color: var(--text-muted); }
+.auth-footer button {
+  color: var(--accent); font-weight: 600; font-family: var(--font-ui);
+  background: none; border: none; cursor: pointer;
+}

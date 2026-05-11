@@ -1,0 +1,100 @@
+.admin-vendors { display: flex; flex-direction: column; gap: 20px; }
+.av-header { display: flex; justify-content: space-between; align-items: flex-end; }
+.av-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); }
+.av-tab {
+  padding: 11px 22px; font-family: var(--font-ui); font-size: 14px; font-weight: 600;
+  color: var(--text-muted); border-bottom: 2px solid transparent;
+  margin-bottom: -2px; transition: var(--transition);
+  display: flex; align-items: center; gap: 8px;
+}
+.av-tab:hover  { color: var(--text-primary); }
+.av-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.av-count {
+  background: var(--bg-secondary); color: var(--text-muted);
+  font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px;
+}
+.av-count.red { background: rgba(230,59,46,0.1); color: var(--accent); }
+.av-toolbar { display: flex; gap: 12px; }
+.av-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0 14px; flex: 1; max-width: 360px;
+}
+.av-search svg { color: var(--text-muted); flex-shrink: 0; }
+.av-search input { flex: 1; padding: 11px 0; background: none; border: none; outline: none; font-family: var(--font-body); font-size: 14px; color: var(--text-primary); }
+.av-search input::placeholder { color: var(--text-muted); }
+.av-table { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.av-head {
+  display: grid; grid-template-columns: 2fr 2fr 1.2fr 100px;
+  padding: 12px 20px; background: var(--bg-secondary);
+  font-size: 11px; font-family: var(--font-ui); font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); gap: 12px;
+}
+.av-row {
+  display: grid; grid-template-columns: 2fr 2fr 1.2fr 100px;
+  padding: 14px 20px; gap: 12px; align-items: center;
+  border-top: 1px solid var(--border-light); transition: var(--transition);
+}
+.av-row:hover { background: var(--bg-secondary); }
+.av-vendor-info { display: flex; align-items: center; gap: 12px; }
+.av-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--accent); color: white;
+  font-family: var(--font-display); font-size: 18px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.av-vendor-info strong { display: block; font-family: var(--font-ui); font-weight: 600; font-size: 14px; }
+.av-vendor-info span   { font-size: 12px; color: var(--text-muted); }
+.av-email { font-size: 13px; color: var(--text-muted); }
+.av-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.av-badge { font-size: 10px; font-family: var(--font-ui); font-weight: 700; padding: 3px 9px; border-radius: 20px; }
+.av-actions { display: flex; gap: 6px; }
+.av-btn {
+  width: 30px; height: 30px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; border: 1px solid var(--border);
+  color: var(--text-muted); transition: var(--transition);
+}
+.av-btn.approve:hover    { border-color: #22c55e; color: #22c55e; background: rgba(34,197,94,0.1); }
+.av-btn.reject:hover     { border-color: #ef4444; color: #ef4444; background: rgba(239,68,68,0.1); }
+.av-btn.deactivate:hover { border-color: #f59e0b; color: #f59e0b; background: rgba(245,158,11,0.1); }
+.av-btn.activate:hover   { border-color: #3b82f6; color: #3b82f6; background: rgba(59,130,246,0.1); }
+
+/* Permissions pills */
+.av-perms { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.av-perm-pill {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px; font-family: var(--font-ui); font-weight: 600;
+  border: 1.5px solid var(--border);
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: var(--transition);
+  letter-spacing: 0.03em;
+}
+
+.av-perm-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-glow);
+}
+
+.av-perm-pill.granted {
+  border-color: #22c55e;
+  color: #22c55e;
+  background: rgba(34,197,94,0.08);
+}
+
+.av-perm-pill.granted:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+  background: rgba(239,68,68,0.08);
+}
+
+/* Update grid to fit permissions column */
+.av-head,
+.av-row {
+  grid-template-columns: 2fr 1fr 2fr 100px !important;
+}

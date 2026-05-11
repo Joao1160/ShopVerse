@@ -1,0 +1,32 @@
+.customer-profile-page { padding: 40px 0 80px; }
+.cp-header { margin-bottom: 28px; }
+.cp-stats {
+  display: flex; gap: 16px; margin-bottom: 28px;
+}
+.cp-stat {
+  flex: 1; background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  text-align: center; transition: var(--transition);
+}
+.cp-stat:hover { border-color: #3b82f6; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.cp-stat-icon {
+  width: 40px; height: 40px; border-radius: var(--radius-sm);
+  background: rgba(59,130,246,0.1); color: #3b82f6;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.cp-stat strong { font-family: var(--font-display); font-size: 28px; }
+.cp-stat span { font-size: 12px; color: var(--text-muted); font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 0.08em; }
+.cp-wishlist-tab h3 { font-family: var(--font-display); font-size: 22px; margin-bottom: 20px; }
+.cw-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.cw-card {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: var(--radius-md); overflow: hidden; text-decoration: none;
+  transition: var(--transition);
+}
+.cw-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+.cw-card img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.cw-card div { padding: 12px; }
+.cw-card strong { display: block; font-family: var(--font-ui); font-weight: 600; font-size: 13px; color: var(--text-primary); margin-bottom: 4px; }
+.cw-card span { font-size: 14px; color: var(--accent); font-family: var(--font-display); }
+@media (max-width: 600px) { .cw-grid { grid-template-columns: 1fr; } .cp-stats { flex-wrap: wrap; } }

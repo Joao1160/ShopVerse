@@ -1,0 +1,12 @@
+.layout { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* topbar (~36px) + navbar (68px) = 104px */
+.layout__main {
+  flex: 1;
+  padding-top: 104px;
+}
+
+/* Dashboard pages: no extra top padding since they handle their own */
+.layout__main--dashboard {
+  padding-top: 104px;
+}

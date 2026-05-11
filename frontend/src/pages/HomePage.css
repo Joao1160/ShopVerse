@@ -1,0 +1,6 @@
+/* HomePage layout wrapper - sections handle their own padding */
+.home-page {
+  /* Hero goes full-bleed, so we remove top padding inherited from layout */
+  margin-top: -104px;
+  padding-top: 0;
+}

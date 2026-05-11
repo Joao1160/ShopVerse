@@ -1,0 +1,98 @@
+.vendor-overview { display: flex; flex-direction: column; gap: 24px; }
+.vo-header { margin-bottom: 4px; }
+.vo-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+.vo-stat {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px;
+  display: flex; gap: 14px; align-items: flex-start;
+  transition: var(--transition); border-top: 3px solid var(--s-color);
+}
+.vo-stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.vo-stat-icon {
+  width: 44px; height: 44px; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--s-color) 15%, transparent);
+  color: var(--s-color); font-size: 20px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.vo-stat span { font-size: 12px; color: var(--text-muted); font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 0.08em; display: block; }
+.vo-stat strong { font-family: var(--font-display); font-size: 30px; display: block; line-height: 1.1; margin: 4px 0; }
+.vo-stat em { font-style: normal; font-size: 12px; color: #22c55e; font-family: var(--font-ui); font-weight: 600; }
+.vo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.vo-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; }
+.vc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.vc-head h3 { font-family: var(--font-display); font-size: 20px; }
+.vo-live { display: flex; align-items: center; gap: 6px; font-size: 12px; font-family: var(--font-ui); font-weight: 700; color: #22c55e; }
+.ss-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+.ss-dot.pulse { animation: socketPulse 2s ease-in-out infinite; }
+@keyframes socketPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
+  50%     { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+}
+.vo-order-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-light); gap: 12px; }
+.vo-order-row:last-child { border-bottom: none; }
+.vo-order-row strong { display: block; font-family: var(--font-ui); font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+.vo-order-row span { font-size: 12px; color: var(--text-muted); }
+.vor-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.vor-right > strong { font-family: var(--font-display); font-size: 18px; }
+.vo-status { font-size: 10px; font-family: var(--font-ui); font-weight: 700; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; }
+.vo-status.paid { background: rgba(34,197,94,0.1); color: #22c55e; }
+.vo-status.pending { background: rgba(245,158,11,0.1); color: #f59e0b; }
+.vor-right small { font-size: 11px; color: var(--text-muted); }
+.vo-feed { display: flex; flex-direction: column; gap: 10px; }
+.vof-item { display: flex; gap: 12px; padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-sm); align-items: flex-start; }
+.vof-icon { width: 32px; height: 32px; border-radius: 50%; background: rgba(34,197,94,0.15); color: #22c55e; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.vof-icon.info { background: rgba(59,130,246,0.15); color: #3b82f6; }
+.vof-item strong { display: block; font-size: 13px; font-family: var(--font-ui); font-weight: 600; margin-bottom: 2px; }
+.vof-item p { font-size: 12px; color: var(--text-secondary); margin-bottom: 2px; }
+.vof-item small { font-size: 11px; color: var(--text-muted); }
+.vof-listening { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); font-family: var(--font-ui); padding: 4px 8px; }
+@media (max-width: 1000px) { .vo-stats { grid-template-columns: repeat(2,1fr); } .vo-grid { grid-template-columns: 1fr; } }
+@media (max-width: 500px)  { .vo-stats { grid-template-columns: 1fr; } }
+
+/* Products mini table */
+.vo-products-mini { display: flex; flex-direction: column; gap: 0; }
+.vopm-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 0; border-bottom: 1px solid var(--border-light);
+}
+.vopm-row:last-child { border-bottom: none; }
+.vopm-row img { width: 40px; height: 40px; border-radius: var(--radius-sm); object-fit: cover; flex-shrink: 0; }
+.vopm-info { flex: 1; min-width: 0; }
+.vopm-info strong { display: block; font-family: var(--font-ui); font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vopm-info span   { font-size: 12px; color: var(--text-muted); }
+.vopm-price  { font-family: var(--font-display); font-size: 18px; flex-shrink: 0; }
+.vopm-status { font-size: 10px; font-family: var(--font-ui); font-weight: 700; padding: 3px 10px; border-radius: 20px; flex-shrink: 0; }
+
+/* Notifications */
+.vo-unread-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px;
+  background: var(--accent); color: white;
+  font-size: 10px; font-weight: 700; border-radius: 10px;
+  padding: 0 5px; margin-left: 8px; font-family: var(--font-ui);
+}
+.vof-item.unread { background: color-mix(in srgb, var(--accent) 5%, var(--bg-secondary)); }
+.vof-item { position: relative; }
+.vof-unread-dot {
+  position: absolute; top: 14px; right: 14px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Best products */
+.vo-best-grid { display: flex; flex-direction: column; gap: 0; }
+.vo-best-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 0; border-bottom: 1px solid var(--border-light);
+}
+.vo-best-item:last-child { border-bottom: none; }
+.vo-best-rank {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent-glow); color: var(--accent);
+  font-family: var(--font-ui); font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.vo-best-info { flex: 1; min-width: 0; }
+.vo-best-info strong { display: block; font-family: var(--font-ui); font-weight: 600; font-size: 14px; }
+.vo-best-info span   { font-size: 12px; color: var(--text-muted); }
+.vo-best-revenue { font-family: var(--font-display); font-size: 18px; color: #22c55e; flex-shrink: 0; }
